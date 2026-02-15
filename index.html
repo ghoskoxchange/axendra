@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Supabase Auth Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <h2>Supabase Google Auth Test</h2>
+
+  <button id="loginBtn">Sign in with Google</button>
+  <button id="logoutBtn" style="display:none;">Logout</button>
+
+  <p id="userInfo"></p>
+
+  <script>
+    // 🔴 REPLACE THESE WITH YOUR OWN VALUES
+    const SUPABASE_URL = "https://ycwcwzibpwyfluqllysx.supabase.co"
+    const SUPABASE_ANON_KEY = "sb_publishable_oI1F7P4m30g4HEKOT0rpvA_RFP6zeOL"
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+    const loginBtn = document.getElementById("loginBtn")
+    const logoutBtn = document.getElementById("logoutBtn")
+    const userInfo = document.getElementById("userInfo")
+
+    // 🔐 Sign in with Google
+    loginBtn.addEventListener("click", async () => {
+      await supabase.auth.signInWithOAuth({
+        provider: "google",
+      })
+    })
+
+    // 🚪 Logout
+    logoutBtn.addEventListener("click", async () => {
+      await supabase.auth.signOut()
+      window.location.reload()
+    })
+
+    // 🔎 Check session on load
+    async function checkUser() {
+      const { data } = await supabase.auth.getSession()
+
+      if (data.session) {
+        loginBtn.style.display = "none"
+        logoutBtn.style.display = "block"
+        userInfo.innerText = "Logged in as: " + data.session.user.email
+      } else {
+        loginBtn.style.display = "block"
+        logoutBtn.style.display = "none"
+        userInfo.innerText = "Not logged in"
+      }
+    }
+
+    checkUser()
+
+    // 🔁 Listen for auth changes
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        userInfo.innerText = "Logged in as: " + session.user.email
+        loginBtn.style.display = "none"
+        logoutBtn.style.display = "block"
+      } else {
+        userInfo.innerText = "Not logged in"
+        loginBtn.style.display = "block"
+        logoutBtn.style.display = "none"
+      }
+    })
+
+  </script>
+
+</body>
+</html>
